@@ -13,6 +13,8 @@ public static class DispatchScorer
             return false;
         }
 
+        char? previousAction = null;
+
         foreach (var token in dispatch.Split('-', StringSplitOptions.None))
         {
             if (token.Length < 3)
@@ -40,11 +42,20 @@ public static class DispatchScorer
                 return false;
             }
 
-            score += count * factor;
+            score += count * factor * OrderBonus(previousAction, action);
+            previousAction = action;
         }
 
         return true;
     }
+
+    // Bonuses depend only on the immediately preceding token.
+    private static decimal OrderBonus(char? previousAction, char action) => (previousAction, action) switch
+    {
+        ('L', 'R') => 2m,
+        ('T', 'S') => 3m,
+        _ => 1m
+    };
 
     private static bool IsAction(char action) => action is 'L' or 'H' or 'R' or 'T' or 'S';
 
